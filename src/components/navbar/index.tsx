@@ -28,7 +28,9 @@ export const Navbar = () => {
 
   const project = useQuery(
     api.projects.getProject,
-    projectId ? { projectId: projectId as Id<"projects"> } : "skip"
+    projectId && projectId !== "null" && projectId !== "undefined"
+      ? { projectId: projectId as Id<"projects"> }
+      : "skip"
   )
 
   // Safety check - don't render if user data isn't loaded yet
@@ -46,13 +48,13 @@ export const Navbar = () => {
   const tabs: TabProps[] = [
     {
       label: "Canvas",
-      href: `/dashboard/canvas?project=${projectId}`,
-      icon: <Hash className="size-4" />,
+      href: `/dashboard/${me.name}/canvas?project=${projectId}`,
+      icon: <Hash className="h-4 w-4" />,
     },
     {
       label: "Style Guide",
-      href: `/dashboard/style-guide?project=${projectId}`,
-      icon: <LayoutTemplate className="size-4" />,
+      href: `/dashboard/${me.name}/style-guide?project=${projectId}`,
+      icon: <LayoutTemplate className="h-4 w-4" />,
     },
   ]
   return (
@@ -64,7 +66,7 @@ export const Navbar = () => {
           <div className="w-4 h-4 rounded-full bg-white"></div>
         </Link>
 
-        {hasCanvas ||
+        {!hasCanvas ||
           (!hasStyleGuide && (
             <div className="lg:inline-block hidden rounded-full text-primary/60 border border-white/0.12 backdrop-blur-xl bg-white/8 px-4 py-2 text-sm saturate-150">
               Project / {project?.name}
@@ -73,28 +75,33 @@ export const Navbar = () => {
       </div>
 
       <div className="lg:flex hidden items-center justify-center gap-2">
-        <div className="flex items-center gap-2 backdrop-blur-xl bg-black/10 border border-white/12 rounded-full p-2 saturate-150">
-          {tabs.map((tab) => (
-            <Link
-              key={tab.href}
-              href={tab.href}
-              className={[
-                "group inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm transition",
-                `${pathname}?project=${projectId}` === tab.href
-                  ? "bg-white/12 text-white border border-white/16 backdrop-blur-sm"
-                  : "text-zinc-600 hover:text-white hover:bg-black/60 border border-transparent",
-              ].join(" ")}>
-              <span
-                className={
-                  `${pathname}?project=${projectId}` === tab.href
-                    ? "opacity-100"
-                    : "opacity-70 group-hover:opacity-90"
-                }>
-                {tab.icon}
-              </span>
-              <span>{tab.label}</span>
-            </Link>
-          ))}
+        <div className="flex items-center gap-2 backdrop-blur-xl bg-black/10 dark:bg-white/10 border border-black/12 dark:border-white/12 rounded-full p-2 saturate-150">
+          {tabs.map((t) => {
+            const isActive = pathname.includes(
+              t.label.toLowerCase().replace(" ", "-")
+            )
+            return (
+              <Link
+                key={t.href}
+                href={t.href}
+                className={[
+                  "group inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-all",
+                  isActive
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground hover:bg-accent border border-transparent",
+                ].join(" ")}>
+                <span
+                  className={
+                    isActive
+                      ? "opacity-100"
+                      : "opacity-70 group-hover:opacity-100"
+                  }>
+                  {t.icon}
+                </span>
+                <span>{t.label}</span>
+              </Link>
+            )
+          })}
         </div>
       </div>
 
