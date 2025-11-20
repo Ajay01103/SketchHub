@@ -1,4 +1,4 @@
-// import { Toolbar } from "@/components/canvas/toolbar";
+import { Toolbar } from "@/components/canvas/toolbar"
 
 type Props = {
   children: React.ReactNode
@@ -8,7 +8,7 @@ const Layout = ({ children }: Props) => {
   return (
     <div className="w-full h-screen">
       {children}
-      {/* <Toolbar /> */}
+      <Toolbar />
     </div>
   )
 }

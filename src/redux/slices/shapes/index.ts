@@ -121,7 +121,7 @@ const initialState: ShapesState = {
   frameCounter: 0,
 }
 
-const DEFAULTS = { stroke: "#ffff", strokeWidth: 2 as const }
+const DEFAULTS = { stroke: "#000000", strokeWidth: 2 as const }
 
 const makeFrame = (p: {
   x: number
@@ -142,7 +142,7 @@ const makeFrame = (p: {
   frameNumber: p.frameNumber,
   stroke: "transparent",
   strokeWidth: 0,
-  fill: p.fill ?? "rgba(255, 255, 255, 0.05)",
+  fill: p.fill ?? "rgba(0, 0, 0, 0.05)",
 })
 
 const makeRect = (p: {
@@ -272,7 +272,7 @@ const makeText = (p: {
   textTransform: p.textTransform ?? "none",
   stroke: p.stroke ?? DEFAULTS.stroke,
   strokeWidth: p.strokeWidth ?? DEFAULTS.strokeWidth,
-  fill: p.fill ?? "#ffffff",
+  fill: p.fill ?? "#000000",
 })
 
 const makeGeneratedUI = (p: {

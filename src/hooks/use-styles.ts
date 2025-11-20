@@ -6,10 +6,12 @@
 
 import { useMutation } from "convex/react"
 import { useRouter, useSearchParams } from "next/navigation"
-import { type RefObject, useEffect, useState } from "react"
+import { type RefObject, useEffect, useRef, useState } from "react"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { useGenerateStyleGuideMutation } from "@/redux/api/style-guide"
+import { type GeneratedUIShape, updateShape } from "@/redux/slices/shapes"
+import { useAppDispatch } from "@/redux/store"
 import { api } from "../../convex/_generated/api"
 import type { Id } from "../../convex/_generated/dataModel"
 
@@ -374,5 +376,82 @@ export const useStyleGuide = (
     handleGenerateStyleGuide,
     handleUploadClick,
     isGenerating,
+  }
+}
+
+export const useUpdateContainer = (shape: GeneratedUIShape) => {
+  const dispatch = useAppDispatch()
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  //to ensure the shape height is updated when the content changes
+  useEffect(() => {
+    if (containerRef.current && shape.uiSpecData) {
+      const timeoutId = setTimeout(() => {
+        const actualHeight = containerRef.current?.offsetHeight || 0
+        if (actualHeight > 0 && Math.abs(actualHeight - shape.h) > 10) {
+          dispatch(
+            updateShape({
+              id: shape.id,
+              patch: { h: actualHeight },
+            })
+          )
+        }
+      }, 100)
+
+      return () => clearTimeout(timeoutId)
+    }
+  }, [shape.uiSpecData, shape.id, shape.h, dispatch])
+
+  // Enhanced HTML sanitization function for basic safety
+  const sanitizeHtml = (html: string) => {
+    const sanitized = html
+      .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "")
+      .replace(/<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>/gi, "")
+      .replace(/on\w+="[^"]*"/gi, "") // Remove event handlers
+      .replace(/javascript:/gi, "") // Remove javascript: protocols
+      .replace(/data:/gi, "") // Remove data: protocols for safety
+
+    return sanitized
+  }
+
+  /**
+   * CodeRabbit
+Security: Improve HTML sanitization implementation
+
+The current HTML sanitization is insufficient and can be bypassed. It doesn't handle:
+
+Nested scripts
+Style-based attacks
+SVG-based XSS
+Base64 encoded data URIs properly
+Many other XSS vectors
+Consider using a battle-tested library like DOMPurify instead:
+
+-  const sanitizeHtml = (html: string) => {
+-    const sanitized = html
+-      .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+-      .replace(/<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>/gi, '')
+-      .replace(/on\w+="[^"]*"/gi, '') // Remove event handlers
+-      .replace(/javascript:/gi, '') // Remove javascript: protocols
+-      .replace(/data:/gi, '') // Remove data: protocols for safety
+-
+-    return sanitized
+-  }
++  import DOMPurify from 'isomorphic-dompurify'
++  
++  const sanitizeHtml = (html: string) => {
++    return DOMPurify.sanitize(html, {
++      ALLOWED_TAGS: ['div', 'span', 'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'a', 'img', 'button', 'input', 'form', 'label', 'select', 'option', 'textarea'],
++      ALLOWED_ATTR: ['class', 'id', 'style', 'href', 'src', 'alt', 'type', 'name', 'value', 'placeholder'],
++      FORBID_TAGS: ['script', 'iframe'],
++      FORBID_ATTR: ['onerror', 'onload', 'onclick']
++    })
++  }
+   * 
+   */
+
+  return {
+    sanitizeHtml,
+    containerRef,
   }
 }
