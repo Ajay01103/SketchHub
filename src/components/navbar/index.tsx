@@ -8,6 +8,7 @@ import { useAppSelector } from "@/redux/store"
 import { api } from "../../../convex/_generated/api"
 import type { Id } from "../../../convex/_generated/dataModel"
 import { CreateProject } from "../buttons/project"
+import { Autosave } from "../canvas/autosave"
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
 import { Button } from "../ui/button"
 
@@ -119,6 +120,8 @@ export const Navbar = () => {
             <User className="size-5 text-black" />
           </AvatarFallback>
         </Avatar>
+
+        {hasCanvas && <Autosave />}
 
         {!hasCanvas && !hasStyleGuide && <CreateProject />}
       </div>

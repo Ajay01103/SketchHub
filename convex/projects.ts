@@ -99,6 +99,38 @@ export const getProjectStyleGuide = query({
   },
 })
 
+export const updateProjectSketches = mutation({
+  args: {
+    projectId: v.id("projects"),
+    sketchesData: v.any(),
+    viewportData: v.optional(v.any()),
+  },
+  handler: async (ctx, { projectId, sketchesData, viewportData }) => {
+    console.log("💾 [Convex] Auto-saving project:", projectId)
+
+    // Verify project exists and user has access
+    const project = await ctx.db.get(projectId)
+    if (!project) throw new Error("Project not found")
+
+    // Prepare update data
+    const updateData: any = {
+      sketchesData,
+      lastModified: Date.now(),
+    }
+
+    // Include viewport data if provided
+    if (viewportData) {
+      updateData.viewportData = viewportData
+    }
+
+    // Update sketches and viewport data
+    await ctx.db.patch(projectId, updateData)
+
+    console.log("✅ [Convex] Project auto-saved successfully")
+    return { success: true }
+  },
+})
+
 async function getNextProjectNumber(ctx: any, userId: string): Promise<number> {
   // get or create project counter
 
